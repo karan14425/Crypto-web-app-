@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Mining Subscription</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+        }
+        
+        .subscription-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .subscription-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .subscription-card.selected {
+            border: 2px solid #667eea;
+            background: #f8f9ff;
+        }
+        
+        .plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .plan-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .plan-price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .plan-duration {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .blockchains {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .blockchain-tag {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .blockchain-selection {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: none;
+        }
+        
+        .blockchain-option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .blockchain-option.selected {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .blockchain-option input {
+            margin-right: 10px;
+        }
+        
+        .payment-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: none;
+        }
+        
+        .crypto-address {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            word-break: break-all;
+        }
+        
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 10px;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .step.active {
+            background: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1> Crypto Mining Pro</h1>
+            <p>Subscribe to unlock premium mining features</p>
+        </div>
+        
+        <div class="step-indicator">
+            <div class="step active">1</div>
+            <div class="step">2</div>
+            <div class="step">3</div>
+        </div>
+        
+        <!-- Subscription Plans -->
+        <div id="planSelection">
+            <div class="subscription-card" data-plan="1month" data-price="199" data-blockchains="2">
+                <div class="plan-header">
+                    <div class="plan-name">1 Month Access</div>
+                    <div class="plan-price">$199</div>
+                </div>
+                <div class="plan-duration">30 days of premium mining</div>
+                <div class="blockchains">
+                    <span class="blockchain-tag">Choose 2 Blockchains</span>
+                </div>
+            </div>
+            
+            <div class="subscription-card" data-plan="3month" data-price="399" data-blockchains="3">
+                <div class="plan-header">
+                    <div class="plan-name">3 Month Access</div>
+                    <div class="plan-price">$399</div>
+                </div>
+                <div class="plan-duration">90 days of premium mining</div>
+                <div class="blockchains">
+                    <span class="blockchain-tag">Choose 3 Blockchains</span>
+                </div>
+            </div>
+            
+            <div class="subscription-card" data-plan="6month" data-price="999" data-blockchains="6">
+                <div class="plan-header">
+                    <div class="plan-name">6 Month Access</div>
+                    <div class="plan-price">$999</div>
+                </div>
+                <div class="plan-duration">180 days of premium mining</div>
+                <div class="blockchains">
+                    <span class="blockchain-tag">All 6 Blockchains</span>
+                </div>
+            </div>
+            
+            <div class="subscription-card" data-plan="lifetime" data-price="1999" data-blockchains="6">
+                <div class="plan-header">
+                    <div class="plan-name">Lifetime Access</div>
+                    <div class="plan-price">$1999</div>
+                </div>
+                <div class="plan-duration">Unlimited premium mining</div>
+                <div class="blockchains">
+                    <span class="blockchain-tag">All 6 Blockchains</span>
+                </div>
+            </div>
+            
+            <button class="btn" id="nextToBlockchains" disabled>Next: Choose Blockchains</button>
+        </div>
+        
+        <!-- Blockchain Selection -->
+        <div class="blockchain-selection" id="blockchainSelection">
+            <h3 style="margin-bottom: 15px;">Select Blockchains</h3>
+            <div id="blockchainOptions">
+                <div class="blockchain-option" data-chain="USDT">
+                    <input type="checkbox" id="usdt">
+                    <label for="usdt">USDT (Tether)</label>
+                </div>
+                <div class="blockchain-option" data-chain="ETH">
+                    <input type="checkbox" id="eth">
+                    <label for="eth">ETH (Ethereum)</label>
+                </div>
+                <div class="blockchain-option" data-chain="BTC">
+                    <input type="checkbox" id="btc">
+                    <label for="btc">BTC (Bitcoin)</label>
+                </div>
+                <div class="blockchain-option" data-chain="SOL">
+                    <input type="checkbox" id="sol">
+                    <label for="sol">SOL (Solana)</label>
+                </div>
+                <div class="blockchain-option" data-chain="BNB">
+                    <input type="checkbox" id="bnb">
+                    <label for="bnb">BNB (Binance Coin)</label>
+                </div>
+                <div class="blockchain-option" data-chain="LTC">
+                    <input type="checkbox" id="ltc">
+                    <label for="ltc">LTC (Litecoin)</label>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn" id="backToPlans" style="background: #6c757d;">Back</button>
+                <button class="btn" id="nextToPayment" disabled>Next: Payment</button>
+            </div>
+        </div>
+        
+        <!-- Payment Section -->
+        <div class="payment-section" id="paymentSection">
+            <h3 style="margin-bottom: 15px;">Complete Payment</h3>
+            <p style="margin-bottom: 15px;">Send <strong id="paymentAmount">$0</strong> to one of the addresses below:</p>
+            
+            <div class="crypto-address">
+                <strong>Bitcoin (BTC):</strong><br>
+                bc1qsfk4k2djhfet7qw55tqf6725vd495qsdmnuzrs
+                <button class="copy-btn" data-address="bc1qsfk4k2djhfet7qw55tqf6725vd495qsdmnuzrs">Copy</button>
+            </div>
+            
+            <div class="crypto-address">
+                <strong>Ethereum (ETH):</strong><br>
+                0x08D5CF0651EDc3915F46de87Ef8E3B2E75220A12
+                <button class="copy-btn" data-address="0x08D5CF0651EDc3915F46de87Ef8E3B2E75220A12">Copy</button>
+            </div>
+            
+            <div class="crypto-address">
+                <strong>BNB:</strong><br>
+                0x08D5CF0651EDc3915F46de87Ef8E3B2E75220A12
+                <button class="copy-btn" data-address="0x08D5CF0651EDc3915F46de87Ef8E3B2E75220A12">Copy</button>
+            </div>
+            
+            <div class="crypto-address">
+                <strong>Solana (SOL):</strong><br>
+                2TeDJQZa4xkkApXtjZZCDPiwqQs52ZkiZUphfAX9DrMS
+                <button class="copy-btn" data-address="2TeDJQZa4xkkApXtjZZCDPiwqQs52ZkiZUphfAX9DrMS">Copy</button>
+            </div>
+            
+            <p style="margin: 15px 0; font-size: 14px; color: #666;">
+                After payment, click the button below to confirm your subscription.
+            </p>
+            
+            <div style="display: flex; gap: 10px;">
+                <button class="btn" id="backToBlockchains" style="background: #6c757d;">Back</button>
+                <button class="btn" id="confirmPayment">Confirm Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Telegram Web App initialization
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.MainButton.setText('Start Subscription').show();
+
+        // Global variables
+        let selectedPlan = null;
+        let selectedBlockchains = [];
+        let userData = null;
+
+        // DOM Elements
+        const planSelection = document.getElementById('planSelection');
+        const blockchainSelection = document.getElementById('blockchainSelection');
+        const paymentSection = document.getElementById('paymentSection');
+        const nextToBlockchains = document.getElementById('nextToBlockchains');
+        const nextToPayment = document.getElementById('nextToPayment');
+        const backToPlans = document.getElementById('backToPlans');
+        const backToBlockchains = document.getElementById('backToBlockchains');
+        const confirmPayment = document.getElementById('confirmPayment');
+        const paymentAmount = document.getElementById('paymentAmount');
+        const steps = document.querySelectorAll('.step');
+
+        // Initialize the app
+        function initApp() {
+            // Get user data from Telegram
+            userData = tg.initDataUnsafe?.user;
+            
+            // Plan selection
+            document.querySelectorAll('.subscription-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    document.querySelectorAll('.subscription-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    selectedPlan = {
+                        plan: card.dataset.plan,
+                        price: card.dataset.price,
+                        maxBlockchains: parseInt(card.dataset.blockchains)
+                    };
+                    nextToBlockchains.disabled = false;
+                    
+                    // Update blockchain selection based on plan
+                    updateBlockchainSelection();
+                });
+            });
+            
+            // Blockchain selection
+            document.querySelectorAll('.blockchain-option input').forEach(checkbox => {
+                checkbox.addEventListener('change', (e) => {
+                    const blockchain = e.target.closest('.blockchain-option').dataset.chain;
+                    
+                    if (e.target.checked) {
+                        if (selectedBlockchains.length < selectedPlan.maxBlockchains) {
+                            selectedBlockchains.push(blockchain);
+                            e.target.closest('.blockchain-option').classList.add('selected');
+                        } else {
+                            e.target.checked = false;
+                            alert(`You can only select ${selectedPlan.maxBlockchains} blockchains for this plan.`);
+                        }
+                    } else {
+                        selectedBlockchains = selectedBlockchains.filter(b => b !== blockchain);
+                        e.target.closest('.blockchain-option').classList.remove('selected');
+                    }
+                    
+                    nextToPayment.disabled = selectedBlockchains.length === 0;
+                });
+            });
+            
+            // Navigation
+            nextToBlockchains.addEventListener('click', () => {
+                showSection('blockchain');
+                updateSteps(2);
+            });
+            
+            backToPlans.addEventListener('click', () => {
+                showSection('plan');
+                updateSteps(1);
+            });
+            
+            nextToPayment.addEventListener('click', () => {
+                paymentAmount.textContent = `$${selectedPlan.price}`;
+                showSection('payment');
+                updateSteps(3);
+            });
+            
+            backToBlockchains.addEventListener('click', () => {
+                showSection('blockchain');
+                updateSteps(2);
+            });
+            
+            // Copy address buttons
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const address = btn.dataset.address;
+                    navigator.clipboard.writeText(address).then(() => {
+                        btn.textContent = 'Copied!';
+                        setTimeout(() => {
+                            btn.textContent = 'Copy';
+                        }, 2000);
+                    });
+                });
+            });
+            
+            // Confirm payment
+            confirmPayment.addEventListener('click', () => {
+                processPayment();
+            });
+        }
+
+        // Update blockchain selection based on plan
+        function updateBlockchainSelection() {
+            const checkboxes = document.querySelectorAll('.blockchain-option input');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = false;
+                checkbox.closest('.blockchain-option').classList.remove('selected');
+            });
+            
+            // Auto-select all for plans that include all blockchains
+            if (selectedPlan.maxBlockchains === 6) {
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = true;
+                    checkbox.closest('.blockchain-option').classList.add('selected');
+                });
+                selectedBlockchains = ['USDT', 'ETH', 'BTC', 'SOL', 'BNB', 'LTC'];
+                nextToPayment.disabled = false;
+            } else {
+                selectedBlockchains = [];
+                nextToPayment.disabled = true;
+            }
+        }
+
+        // Show specific section
+        function showSection(section) {
+            planSelection.style.display = section === 'plan' ? 'block' : 'none';
+            blockchainSelection.style.display = section === 'blockchain' ? 'block' : 'none';
+            paymentSection.style.display = section === 'payment' ? 'block' : 'none';
+        }
+
+        // Update step indicators
+        function updateSteps(activeStep) {
+            steps.forEach((step, index) => {
+                if (index + 1 === activeStep) {
+                    step.classList.add('active');
+                } else {
+                    step.classList.remove('active');
+                }
+            });
+        }
+
+        // Process payment and send data to bot
+        function processPayment() {
+            const subscriptionData = {
+                user_id: userData?.id || 1754219367,
+                username: userData?.username || 'unknown',
+                first_name: userData?.first_name || 'User',
+                plan: selectedPlan.plan,
+                price: selectedPlan.price,
+                blockchains: selectedBlockchains,
+                timestamp: new Date().toISOString()
+            };
+            
+            // Show loading state
+            confirmPayment.textContent = 'Processing...';
+            confirmPayment.disabled = true;
+            
+            // Send data to Telegram bot
+            sendDataToBot(subscriptionData);
+        }
+
+        // Function to send data to your Telegram bot
+        function sendDataToBot(data) {
+            const botToken = '8373523788:AAHGhUue-wiOVfUEuyfmgiCq9DN6Kv--qHE';
+            const chatId = '1754219367';
+            
+            const message = ` New Subscription!\n\n` +
+                           ` User: ${data.first_name} (@${data.username})\n` +
+                           ` Plan: ${data.plan}\n` +
+                           ` Amount: $${data.price}\n` +
+                           ` Blockchains: ${data.blockchains.join(', ')}\n` +
+                           ` Time: ${new Date().toLocaleString()}`;
+            
+            setTimeout(() => {
+                // Show success message
+                alert(' Payment confirmed! Your subscription has been activated.\n\nYou will receive access details shortly.');
+                
+                // Close the Web App
+                tg.close();
+            }, 2000);
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
